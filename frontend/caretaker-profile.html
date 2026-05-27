@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Caretaker Profile — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <div class="profile-hero-bg">
+    <img id="ctImg" src="caretaker1.jpg" alt="Caretaker" class="profile-avatar">
+    <div class="profile-name" id="ctName">Loading...</div>
+    <div class="profile-role-txt" id="ctRole"></div>
+    <span class="profile-badge">✅ Verified</span>
+  </div>
+
+  <div class="profile-body">
+    <div class="info-grid">
+      <div class="info-box"><div class="lbl">Experience</div><div class="val" id="ctExp">—</div></div>
+      <div class="info-box"><div class="lbl">Rating</div><div class="val" id="ctRating">—</div></div>
+      <div class="info-box"><div class="lbl">Location</div><div class="val" id="ctLoc">—</div></div>
+      <div class="info-box"><div class="lbl">Availability</div><div class="val">Full Time</div></div>
+    </div>
+
+    <!-- Price locked -->
+    <div id="priceLocked" style="background:var(--gold-light);border:1.5px solid var(--gold-border);border-radius:12px;padding:16px;margin-bottom:18px;text-align:center;">
+      <div style="font-size:1.4rem;margin-bottom:5px;">🔒</div>
+      <p style="font-size:.9rem;color:#92400e;font-weight:700;">Pricing & Contact Info hidden</p>
+      <p style="font-size:.8rem;color:#a16207;margin-top:3px;">Unlock with CARED Premium to see rates, chat &amp; book</p>
+    </div>
+    <!-- Price unlocked (hidden until premium) -->
+    <div id="priceUnlocked" style="display:none;background:var(--blue-light);border:1.5px solid var(--blue-mid);border-radius:12px;padding:16px;margin-bottom:18px;text-align:center;">
+      <div id="rateDisplay" style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--blue);"></div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:3px;">Per hour rate</p>
+    </div>
+
+    <div id="actionLocked">
+      <button class="btn btn-gold" onclick="openPremiumModal()">✨ Get Premium — Unlock Everything</button>
+    </div>
+    <div id="actionUnlocked" style="display:none;">
+      <button class="btn btn-primary" onclick="openBookingModal()" style="margin-bottom:8px;">📅 Book Appointment</button>
+      <button class="btn btn-secondary" onclick="goToChat()">💬 Chat with Caretaker</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREMIUM MODAL -->
+<div class="modal-overlay" id="premiumModal">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" onclick="document.getElementById('premiumModal').classList.remove('active')">&times;</button>
+    <div class="premium-hdr">
+      <div class="crown">👑</div>
+      <h3>CARED Premium</h3>
+      <p style="font-size:.84rem;opacity:.9;margin-top:4px;">Unlock everything — chat, pricing, booking</p>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div class="premium-feat"><span class="tick">✓</span> See caretaker pricing & contact info</div>
+      <div class="premium-feat"><span class="tick">✓</span> Direct chat with caretaker</div>
+      <div class="premium-feat"><span class="tick">✓</span> Book appointments online</div>
+      <div class="premium-feat"><span class="tick">✓</span> Priority matching & support</div>
+      <div class="premium-feat"><span class="tick">✓</span> Unlimited caretaker profiles</div>
+    </div>
+    <div class="price-row"><div class="price-big">₹199</div><div class="price-per">/ month &nbsp;·&nbsp; Cancel anytime</div></div>
+    <button class="btn btn-gold" onclick="gotoPayment()">Continue to Payment →</button>
+    <p class="foot-link">Secure payment · Instant activation</p>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal-box" style="max-width:460px;">
+    <button class="modal-close" onclick="document.getElementById('bookingModal').classList.remove('active')">&times;</button>
+    <div class="card-logo">CARED</div>
+    <h2 class="card-title" style="font-size:1.2rem;">Book Appointment</h2>
+    <p class="card-sub">Booking with <strong id="bName"></strong></p>
+    <div class="booking-sum" id="bookingSummary"></div>
+    <div class="fg"><label>Start Date</label><input type="date" id="bStart"><div class="ferr" id="bStartErr"></div></div>
+    <div class="fg"><label>End Date</label><input type="date" id="bEnd"><div class="ferr" id="bEndErr"></div></div>
+    <div class="fg"><label>Time Slot</label>
+      <select id="bSlot">
+        <option value="">— Choose slot —</option>
+        <option>Morning (6am–12pm)</option><option>Afternoon (12pm–6pm)</option>
+        <option>Evening (6pm–10pm)</option><option>Night (10pm–6am)</option>
+        <option>Full Day (24 hrs)</option>
+      </select>
+      <div class="ferr" id="bSlotErr"></div>
+    </div>
+    <div class="fg"><label>Notes (Optional)</label>
+      <textarea id="bNotes" rows="2" placeholder="Any special instructions..." style="width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;resize:vertical;"></textarea>
+    </div>
+    <div class="alert alert-error" id="bAlert"></div>
+    <div class="alert alert-success" id="bOk"></div>
+    <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+  </div>
+</div>
+
+<script src="navbar.js"></script>
+<script>
+  const RATES = {HOME_NURSE:'₹250/hr',ELDERLY_CARE:'₹200/hr',PHYSIOTHERAPY:'₹300/hr',PATIENT_CARE:'₹220/hr',CHILD_CARE:'₹180/hr'};
+  const LABELS = {HOME_NURSE:'Home Nurse',ELDERLY_CARE:'Elderly Care',PHYSIOTHERAPY:'Physiotherapist',PATIENT_CARE:'Patient Care',CHILD_CARE:'Child Care'};
+
+  let ct = JSON.parse(sessionStorage.getItem('viewingCaretaker') || 'null') || {id:1,name:'Caretaker',careType:'HOME_NURSE',img:'caretaker1.jpg',exp:'5 years',rating:4.8,loc:'Indore'};
+
+  document.getElementById('ctImg').src   = ct.img||'caretaker1.jpg';
+  document.getElementById('ctName').textContent  = ct.name;
+  document.getElementById('ctRole').textContent  = LABELS[ct.careType]||ct.careType;
+  document.getElementById('ctExp').textContent   = ct.exp;
+  document.getElementById('ctRating').textContent = '⭐ '+ct.rating;
+  document.getElementById('ctLoc').textContent   = ct.loc;
+  document.getElementById('rateDisplay').textContent = RATES[ct.careType]||'₹200/hr';
+  document.getElementById('bName').textContent   = ct.name;
+
+  // Booking summary
+  document.getElementById('bookingSummary').innerHTML =
+    `<div class="row"><span>Caretaker</span><span>${ct.name}</span></div>
+     <div class="row"><span>Service</span><span>${LABELS[ct.careType]||ct.careType}</span></div>
+     <div class="row"><span>Rate</span><span>${RATES[ct.careType]||'₹200/hr'}</span></div>`;
+
+  // Check premium
+  if(localStorage.getItem('isPremium')==='true'){
+    document.getElementById('priceLocked').style.display='none';
+    document.getElementById('priceUnlocked').style.display='block';
+    document.getElementById('actionLocked').style.display='none';
+    document.getElementById('actionUnlocked').style.display='block';
+  }
+
+  function openPremiumModal(){ document.getElementById('premiumModal').classList.add('active'); }
+  function gotoPayment(){
+    document.getElementById('premiumModal').classList.remove('active');
+    sessionStorage.setItem('returnToProfile', window.location.href);
+    window.location.href='payment.html';
+  }
+
+  function openBookingModal(){
+    const today=new Date().toISOString().split('T')[0];
+    document.getElementById('bStart').min=today;
+    document.getElementById('bEnd').min=today;
+    document.getElementById('bookingModal').classList.add('active');
+  }
+  document.getElementById('bStart').addEventListener('change',function(){ document.getElementById('bEnd').min=this.value; });
+
+  async function confirmBooking(){
+    const s=document.getElementById('bStart').value, e=document.getElementById('bEnd').value,
+          sl=document.getElementById('bSlot').value, n=document.getElementById('bNotes').value;
+    ['bStartErr','bEndErr','bSlotErr'].forEach(id=>document.getElementById(id).classList.remove('show'));
+    document.getElementById('bAlert').classList.remove('show');
+    let ok=true;
+    if(!s){document.getElementById('bStartErr').textContent='Start date required';document.getElementById('bStartErr').classList.add('show');ok=false;}
+    if(!e){document.getElementById('bEndErr').textContent='End date required';document.getElementById('bEndErr').classList.add('show');ok=false;}
+    else if(e<s){document.getElementById('bEndErr').textContent='End must be after start';document.getElementById('bEndErr').classList.add('show');ok=false;}
+    if(!sl){document.getElementById('bSlotErr').textContent='Select a time slot';document.getElementById('bSlotErr').classList.add('show');ok=false;}
+    if(!ok)return;
+    try{
+      await fetch('http://localhost:8081/api/bookings',{method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},
+        body:JSON.stringify({caretakerId:ct.id,startDate:s,endDate:e,timeSlot:sl,notes:n,careType:ct.careType})
+      });
+    }catch(ex){}
+    document.getElementById('bOk').textContent=`Booking confirmed with ${ct.name}! They will contact you shortly.`;
+    document.getElementById('bOk').classList.add('show');
+    setTimeout(()=>{ document.getElementById('bookingModal').classList.remove('active'); window.location.href='find-care.html'; },2000);
+  }
+
+  function goToChat(){
+    sessionStorage.setItem('chatWith',JSON.stringify(ct));
+    window.location.href='chat.html';
+  }
+
+  [document.getElementById('premiumModal'),document.getElementById('bookingModal')].forEach(m=>{
+    m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('active'); });
+  });
+</script>
+</body>
+</html>

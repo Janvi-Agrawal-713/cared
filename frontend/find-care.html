@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Find Care — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page centered">
+  <div class="card card-md">
+    <div class="card-logo">CARED</div>
+    <h2 class="card-title">What kind of care do you need?</h2>
+    <p class="card-sub">Select one — we'll show you the right caretakers</p>
+
+    <div class="role-grid">
+      <div class="role-card" onclick="selectCare('ELDERLY_CARE',this)">
+        <div class="icon">👴</div><h3>Elderly Care</h3>
+        <p>Daily assistance for senior family members</p>
+      </div>
+      <div class="role-card" onclick="selectCare('HOME_NURSE',this)">
+        <div class="icon">🏥</div><h3>Home Nurse</h3>
+        <p>Medical care at home after illness or surgery</p>
+      </div>
+      <div class="role-card" onclick="selectCare('PATIENT_CARE',this)">
+        <div class="icon">🛏️</div><h3>Patient Care</h3>
+        <p>Full-time attendant for bedridden patients</p>
+      </div>
+      <div class="role-card" onclick="selectCare('PHYSIOTHERAPY',this)">
+        <div class="icon">🦾</div><h3>Physiotherapy</h3>
+        <p>Mobility and rehabilitation at home</p>
+      </div>
+      <div class="role-card" onclick="selectCare('CHILD_CARE',this)" style="grid-column:1/-1;max-width:280px;margin:0 auto;width:100%;">
+        <div class="icon">👶</div><h3>Baby / Child Care</h3>
+        <p>Nanny or childcare support</p>
+      </div>
+    </div>
+
+    <div class="fg" style="margin-top:16px;">
+      <label>Your Area in Indore</label>
+      <select id="location">
+        <option value="">— Select your area —</option>
+        <option>Vijay Nagar</option><option>Palasia</option><option>MR-10 / AB Road</option>
+        <option>Bhawarkuan</option><option>Rajwada</option><option>Scheme No. 54</option>
+        <option>Scheme No. 78</option><option>Geeta Bhawan</option><option>Sapna Sangeeta</option>
+        <option>LIG Colony</option><option>MIG Colony</option><option>Annapurna Road</option>
+        <option>Sudama Nagar</option><option>Lasudia</option><option>Khandwa Road</option>
+        <option>Rau</option><option>Super Corridor</option><option>Nipania</option>
+        <option>Bicholi Mardana</option><option>Pardeshipura</option><option>Nanda Nagar</option>
+        <option>Kanadiya Road</option>
+      </select>
+      <div class="ferr" id="locErr"></div>
+    </div>
+
+    <div class="fg">
+      <label>Duration Needed</label>
+      <select id="duration">
+        <option value="">— Select duration —</option>
+        <option>Full Time</option><option>Part Time</option><option>Night Care</option>
+      </select>
+      <div class="ferr" id="durErr"></div>
+    </div>
+
+    <div class="alert alert-error" id="formAlert"></div>
+    <button class="btn btn-primary" onclick="proceed()">Find Caretakers →</button>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  // Guard
+  if(!localStorage.getItem('token')){
+    sessionStorage.setItem('pendingRole','receiver');
+    window.location.href='index.html';
+  }
+
+  let selectedCare = '';
+  function selectCare(type, el){
+    document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCare = type;
+  }
+
+  function proceed(){
+    const loc = document.getElementById('location').value;
+    const dur = document.getElementById('duration').value;
+    document.getElementById('locErr').classList.remove('show');
+    document.getElementById('durErr').classList.remove('show');
+    document.getElementById('formAlert').classList.remove('show');
+    let ok = true;
+    if(!selectedCare){document.getElementById('formAlert').textContent='Please select a care type';document.getElementById('formAlert').classList.add('show');ok=false;}
+    if(!loc){document.getElementById('locErr').textContent='Select your area';document.getElementById('locErr').classList.add('show');ok=false;}
+    if(!dur){document.getElementById('durErr').textContent='Select duration';document.getElementById('durErr').classList.add('show');ok=false;}
+    if(!ok)return;
+    sessionStorage.setItem('careFilter',JSON.stringify({careType:selectedCare,location:loc,duration:dur}));
+    window.location.href=`caretakers.html?careType=${encodeURIComponent(selectedCare)}&location=${encodeURIComponent(loc)}`;
+  }
+</script>
+</body>
+</html>

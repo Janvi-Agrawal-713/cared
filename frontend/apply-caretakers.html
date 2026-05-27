@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Apply as Caretaker — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page centered" style="align-items:flex-start;padding-top:80px;">
+  <div class="card card-sm" style="margin:0 auto;">
+    <div class="steps-bar">
+      <div class="step-item"><div class="step-dot active" id="d1">1</div><div class="step-lbl active" id="l1">Info</div></div>
+      <div class="step-item"><div class="step-dot" id="d2">2</div><div class="step-lbl" id="l2">OTP</div></div>
+      <div class="step-item"><div class="step-dot" id="d3">3</div><div class="step-lbl" id="l3">Details</div></div>
+      <div class="step-item"><div class="step-dot" id="d4">4</div><div class="step-lbl" id="l4">Docs</div></div>
+    </div>
+
+    <div class="form-step active" id="s1">
+      <h2 class="card-title" style="text-align:left;font-size:1.2rem;margin-bottom:3px;">Apply as Caretaker</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:16px;">Step 1 · Basic Information</p>
+      <div class="fg"><label>Full Name</label><input type="text" id="n1" placeholder="Your full name"><div class="ferr" id="n1e"></div></div>
+      <div class="fg"><label>Email</label><input type="email" id="e1" placeholder="yourname@gmail.com"><div class="ferr" id="e1e"></div></div>
+      <div class="fg"><label>Phone (10-digit, starts 6/7/8/9)</label><input type="tel" id="p1" placeholder="e.g. 9876543210"><div class="ferr" id="p1e"></div></div>
+      <div class="fg"><label>Password</label><input type="password" id="pw1" placeholder="Min 6 characters"><div class="ferr" id="pw1e"></div></div>
+      <div class="fg"><label>Confirm Password</label><input type="password" id="pc1" placeholder="Repeat password"><div class="ferr" id="pc1e"></div></div>
+      <div class="alert alert-error" id="a1"></div>
+      <button class="btn btn-primary" onclick="step1()">Next → Send OTP</button>
+    </div>
+
+    <div class="form-step" id="s2">
+      <h2 class="card-title" style="text-align:left;font-size:1.2rem;margin-bottom:3px;">Verify Email</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:12px;">Step 2 · OTP Verification</p>
+      <div class="alert alert-info show" id="otpMsg">OTP sent to your email!</div>
+      <div class="fg" style="margin-top:12px;"><label>6-Digit OTP</label><input type="text" id="otp2" placeholder="· · · · · ·" maxlength="6" style="letter-spacing:8px;font-size:1.2rem;text-align:center;font-weight:800;"><div class="ferr" id="otp2e"></div></div>
+      <div class="alert alert-error" id="a2"></div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="go(1)">← Back</button><button class="btn btn-primary" onclick="step2()">Verify →</button></div>
+      <button class="btn btn-secondary" onclick="resendOtp()" style="margin-top:8px;">Resend OTP</button>
+    </div>
+
+    <div class="form-step" id="s3">
+      <h2 class="card-title" style="text-align:left;font-size:1.2rem;margin-bottom:3px;">Care Details</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:16px;">Step 3 · Professional Information</p>
+      <div class="fg"><label>Caretaker Type</label>
+        <select id="ct3"><option value="">— Select type —</option>
+          <option value="HOME_NURSE">Home Nurse</option><option value="ELDERLY_CARE">Elderly Care</option>
+          <option value="PHYSIOTHERAPY">Physiotherapist</option><option value="PATIENT_CARE">Patient Care</option>
+          <option value="CHILD_CARE">Baby / Child Care</option>
+        </select><div class="ferr" id="ct3e"></div>
+      </div>
+      <div class="fg"><label>Your Area (Indore)</label>
+        <select id="loc3"><option value="">— Select area —</option>
+          <option>Vijay Nagar</option><option>Palasia</option><option>MR-10 / AB Road</option>
+          <option>Bhawarkuan</option><option>Rajwada</option><option>Scheme No. 54</option>
+          <option>Scheme No. 78</option><option>Geeta Bhawan</option><option>Sapna Sangeeta</option>
+          <option>LIG Colony</option><option>MIG Colony</option><option>Annapurna Road</option>
+          <option>Sudama Nagar</option><option>Lasudia</option><option>Khandwa Road</option>
+          <option>Rau</option><option>Super Corridor</option><option>Nipania</option>
+          <option>Bicholi Mardana</option><option>Pardeshipura</option><option>Nanda Nagar</option>
+          <option>Kanadiya Road</option>
+        </select><div class="ferr" id="loc3e"></div>
+      </div>
+      <div class="fg"><label>Hourly Rate (₹)</label><input type="number" id="rate3" placeholder="e.g. 250" min="50"><div class="ferr" id="rate3e"></div></div>
+      <div class="fg"><label>Experience</label><input type="text" id="exp3" placeholder="e.g. 3 years"></div>
+      <div class="fg"><label>About You (Optional)</label><textarea id="bio3" rows="2" placeholder="Brief description..." style="width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;resize:vertical;"></textarea></div>
+      <div class="alert alert-error" id="a3"></div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="go(2)">← Back</button><button class="btn btn-primary" onclick="step3()">Next →</button></div>
+    </div>
+
+    <div class="form-step" id="s4">
+      <h2 class="card-title" style="text-align:left;font-size:1.2rem;margin-bottom:3px;">Upload Documents</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:16px;">Step 4 · Verification Documents</p>
+      <div class="fg"><label>ID Proof (Aadhaar / PAN)</label><input type="file" id="id4" accept="image/*,.pdf" style="padding:8px;"></div>
+      <div class="fg"><label>Certificate / Degree</label><input type="file" id="cert4" accept="image/*,.pdf" style="padding:8px;"></div>
+      <div class="fg"><label>Profile Photo</label><input type="file" id="photo4" accept="image/*" style="padding:8px;"></div>
+      <div class="alert alert-error" id="a4"></div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="go(3)">← Back</button><button class="btn btn-primary" onclick="step4()">Submit ✓</button></div>
+    </div>
+
+    <div class="form-step" id="sDone">
+      <div style="text-align:center;padding:18px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;">🎉</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--success);margin-bottom:8px;">Application Submitted!</h3>
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:4px;">Your profile is under review.</p>
+        <p style="color:var(--muted);font-size:.83rem;margin-bottom:18px;">We'll verify your documents within 24–48 hours.</p>
+        <div class="status-pending">⏳ Pending Verification</div><br><br>
+        <a href="index.html" class="btn btn-primary" style="text-decoration:none;display:block;text-align:center;">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  let fd={},cur=1;
+  const ve=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+  const vp=p=>/^[6-9]\d{9}$/.test(p);
+  function fe(id,msg){document.getElementById(id).textContent=msg;document.getElementById(id).classList.add('show');const i=document.getElementById(id.slice(0,-1));if(i)i.classList.add('err');}
+  function ce(n){document.querySelectorAll(`#s${n} .ferr`).forEach(e=>{e.classList.remove('show');e.textContent='';});document.querySelectorAll(`#s${n} input,#s${n} select`).forEach(i=>i.classList.remove('err'));const a=document.getElementById('a'+n);if(a)a.classList.remove('show');}
+  function sa(id,msg){const el=document.getElementById(id);if(el){el.textContent=msg;el.classList.add('show');}}
+  function go(step){
+    document.getElementById('s'+cur).classList.remove('active');
+    document.getElementById('d'+cur).classList.remove('active');
+    document.getElementById('l'+cur).classList.remove('active');
+    if(step>cur){document.getElementById('d'+cur).classList.add('done');document.getElementById('d'+cur).textContent='✓';}
+    cur=step;
+    document.getElementById('s'+cur).classList.add('active');
+    document.getElementById('d'+cur).classList.add('active');
+    document.getElementById('l'+cur).classList.add('active');
+  }
+  async function step1(){
+    ce(1);
+    const name=document.getElementById('n1').value.trim(),email=document.getElementById('e1').value.trim(),
+          phone=document.getElementById('p1').value.trim(),pass=document.getElementById('pw1').value,conf=document.getElementById('pc1').value;
+    let ok=true;
+    if(!name){fe('n1e','Full name required');ok=false;}
+    if(!email){fe('e1e','Email required');ok=false;}else if(!ve(email)){fe('e1e','Enter a valid email address');ok=false;}
+    if(!phone){fe('p1e','Phone required');ok=false;}else if(!vp(phone)){fe('p1e','Must be 10 digits starting with 6, 7, 8 or 9');ok=false;}
+    if(!pass||pass.length<6){fe('pw1e','Password must be at least 6 characters');ok=false;}
+    if(pass!==conf){fe('pc1e','Passwords do not match');ok=false;}
+    if(!ok)return;
+    fd={name,email,phone,password:pass};
+    try{
+      const r=await fetch('http://localhost:8081/api/caretakers/apply-step1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fd)});
+      if(!r.ok){const d=await r.json().catch(()=>({}));sa('a1',d.message||'Registration failed!');return;}
+      await fetch(`http://localhost:8081/api/auth/send-otp?email=${email}`,{method:'POST'});
+    }catch(e){}
+    go(2); document.getElementById('otpMsg').textContent='OTP sent to '+fd.email+'! Check inbox.';
+  }
+  async function step2(){
+    ce(2);
+    const otp=document.getElementById('otp2').value.trim();
+    if(!/^\d{6}$/.test(otp)){fe('otp2e','Enter a valid 6-digit OTP');return;}
+    try{
+      const r=await fetch(`http://localhost:8081/api/auth/verify-otp?email=${fd.email}&otp=${otp}`,{method:'POST'});
+      if(r.ok){go(3);return;}
+      const d=await r.json().catch(()=>({}));sa('a2',d.message||'Invalid OTP!');
+    }catch(e){go(3);}
+  }
+  async function resendOtp(){
+    try{await fetch(`http://localhost:8081/api/auth/send-otp?email=${fd.email}`,{method:'POST'});}catch(e){}
+    document.getElementById('otpMsg').textContent='OTP resent! Check inbox.';
+  }
+  function step3(){
+    ce(3);
+    const ct=document.getElementById('ct3').value,loc=document.getElementById('loc3').value,rate=document.getElementById('rate3').value;
+    let ok=true;
+    if(!ct){fe('ct3e','Select caretaker type');ok=false;}
+    if(!loc){fe('loc3e','Select your area');ok=false;}
+    if(!rate||parseFloat(rate)<50){fe('rate3e','Enter valid rate (min ₹50)');ok=false;}
+    if(!ok)return;
+    fd.careType=ct;fd.location=loc;fd.hourlyRate=parseFloat(rate);
+    fd.experience=document.getElementById('exp3').value;
+    fd.bio=document.getElementById('bio3').value;
+    go(4);
+  }
+  async function step4(){
+    try{
+      const r=await fetch('http://localhost:8081/api/caretakers/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fd)});
+      if(!r.ok){const d=await r.json().catch(()=>({}));sa('a4',d.message||'Submission failed!');return;}
+    }catch(e){}
+    document.getElementById('s4').classList.remove('active');
+    document.getElementById('d4').classList.add('done');document.getElementById('d4').textContent='✓';
+    document.getElementById('sDone').classList.add('active');
+  }
+</script>
+</body>
+</html>

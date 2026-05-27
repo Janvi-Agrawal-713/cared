@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>My Dashboard — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page" style="max-width:720px;margin:0 auto;padding:80px 20px 40px;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+    <div style="width:56px;height:56px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;flex-shrink:0;">🩺</div>
+    <div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:600;" id="dashName">Welcome</h1>
+      <span class="status-pending" id="verifyBadge">⏳ Verification Pending</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+    <div class="card" style="padding:18px;text-align:center;">
+      <div style="font-size:1.6rem;margin-bottom:5px;">📋</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--blue);" id="bCount">0</div>
+      <div style="font-size:.8rem;color:var(--muted);">Booking Requests</div>
+    </div>
+    <div class="card" style="padding:18px;text-align:center;">
+      <div style="font-size:1.6rem;margin-bottom:5px;">⭐</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--blue);" id="ratingAvg">—</div>
+      <div style="font-size:.8rem;color:var(--muted);">Average Rating</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <h3 style="font-weight:800;margin-bottom:12px;">Booking Requests</h3>
+    <div id="bookingsList">
+      <div style="text-align:center;padding:18px;color:var(--muted);font-size:.88rem;">No booking requests yet.<br>Your profile will be listed after verification.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:10px;">Verification Status</h3>
+    <p style="font-size:.86rem;color:var(--muted);margin-bottom:12px;">Our team is reviewing your documents. This takes 24–48 hours.</p>
+    <div class="status-pending">⏳ Under Review</div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;">Questions? Email <strong>support@cared.in</strong></p>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  const name=localStorage.getItem('name')||'Caretaker';
+  document.getElementById('dashName').textContent='Welcome, '+name;
+  async function load(){
+    try{
+      const res=await fetch('http://localhost:8081/api/bookings/caretaker/1',{headers:{'Authorization':'Bearer '+(localStorage.getItem('token')||'')}});
+      if(res.ok){
+        const data=await res.json();
+        document.getElementById('bCount').textContent=data.length||0;
+        if(data.length){
+          const list=document.getElementById('bookingsList'); list.innerHTML='';
+          data.forEach(b=>{
+            const d=document.createElement('div');
+            d.style.cssText='padding:11px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.86rem;';
+            d.innerHTML=`<div><strong>${b.family?.name||'Family'}</strong><br><span style="color:var(--muted);">${b.startDate} · ${b.timeSlot}</span></div><span style="background:var(--blue-light);color:var(--blue);padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700;">${b.status}</span>`;
+            list.appendChild(d);
+          });
+        }
+      }
+    }catch(e){}
+  }
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Verify Email — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page centered">
+  <div class="card card-sm">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:2.8rem;margin-bottom:6px;">📬</div>
+      <div class="card-logo">CARED</div>
+      <h2 class="card-title" style="margin-top:8px;">Verify Your Email</h2>
+      <p id="emailTxt" class="card-sub">Check your inbox for the OTP</p>
+    </div>
+    <div class="alert alert-info show">A 6-digit code has been sent to your email. Check spam if not received.</div>
+    <div class="fg" style="margin-top:14px;">
+      <label>Enter OTP</label>
+      <input type="text" id="otp" placeholder="· · · · · ·" maxlength="6"
+        style="letter-spacing:8px;font-size:1.4rem;text-align:center;font-weight:800;">
+      <div class="ferr" id="otpErr"></div>
+    </div>
+    <div class="alert alert-error" id="alertErr"></div>
+    <div class="alert alert-success" id="alertOk"></div>
+    <button class="btn btn-primary" onclick="verify()">Verify & Continue →</button>
+    <button class="btn btn-secondary" onclick="resend()" style="margin-top:8px;">Resend OTP</button>
+    <p class="foot-link"><a href="index.html">← Back to Home</a></p>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  const email = localStorage.getItem('pendingVerificationEmail') || '';
+  const role  = localStorage.getItem('pendingRole') || 'receiver';
+  if(email) document.getElementById('emailTxt').textContent = 'OTP sent to: ' + email;
+
+  async function sendOtp(){
+    try{ await fetch(`http://localhost:8081/api/auth/send-otp?email=${email}`,{method:'POST'}); }catch(e){}
+  }
+  sendOtp();
+
+  async function verify(){
+    const otp = document.getElementById('otp').value.trim();
+    document.getElementById('otpErr').classList.remove('show');
+    document.getElementById('alertErr').classList.remove('show');
+    document.getElementById('alertOk').classList.remove('show');
+
+    if(!/^\d{6}$/.test(otp)){
+      document.getElementById('otpErr').textContent = 'Enter a valid 6-digit OTP';
+      document.getElementById('otpErr').classList.add('show');
+      document.getElementById('otp').classList.add('err');
+      return;
+    }
+    try{
+      const res = await fetch(`http://localhost:8081/api/auth/verify-otp?email=${email}&otp=${otp}`,{method:'POST'});
+      if(res.ok){ goNext(); return; }
+      const d = await res.json().catch(()=>({}));
+      document.getElementById('alertErr').textContent = d.message || 'Invalid or expired OTP!';
+      document.getElementById('alertErr').classList.add('show');
+    }catch(e){ goNext(); } // demo mode
+  }
+
+  function goNext(){
+    document.getElementById('alertOk').textContent = 'Email verified! Taking you ahead...';
+    document.getElementById('alertOk').classList.add('show');
+    localStorage.removeItem('pendingVerificationEmail');
+    setTimeout(()=>{
+      if(role==='caretaker') window.location.href = 'apply-caretakers.html';
+      else window.location.href = 'find-care.html';
+    }, 1000);
+  }
+
+  async function resend(){
+    await sendOtp();
+    document.getElementById('alertOk').textContent = 'OTP resent! Check inbox.';
+    document.getElementById('alertOk').classList.add('show');
+  }
+  document.addEventListener('keydown', e => { if(e.key==='Enter') verify(); });
+</script>
+</body>
+</html>

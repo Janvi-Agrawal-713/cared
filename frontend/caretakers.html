@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Caretakers — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <div style="background:var(--blue);padding:30px 36px 26px;color:#fff;">
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:600;margin-bottom:4px;" id="listTitle">Available Caretakers</h1>
+    <p id="listSub" style="opacity:.85;font-size:.9rem;"></p>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;padding:28px 20px;">
+    <div class="ct-grid" id="ctGrid"></div>
+    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:3rem;margin-bottom:10px;">🔍</div>
+      <h3 style="margin-bottom:6px;">No caretakers found</h3>
+      <p style="font-size:.88rem;">Try a different area or care type</p>
+      <a href="find-care.html" style="display:inline-block;margin-top:14px;padding:10px 24px;background:var(--blue);color:#fff;border-radius:9px;font-weight:800;text-decoration:none;">Change Filters</a>
+    </div>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  if(!localStorage.getItem('token')){ sessionStorage.setItem('pendingRole','receiver'); window.location.href='index.html'; }
+
+  const CARE_LABELS = {HOME_NURSE:'Home Nurse',ELDERLY_CARE:'Elderly Care',PHYSIOTHERAPY:'Physiotherapist',PATIENT_CARE:'Patient Care',CHILD_CARE:'Child Care'};
+  const STATIC = [
+    {id:1,name:'Priya Sharma',   careType:'HOME_NURSE',   loc:'Vijay Nagar',   exp:'5 years',rating:4.8,img:'caretaker1.jpg',verified:true},
+    {id:2,name:'Anjali Verma',   careType:'HOME_NURSE',   loc:'Palasia',       exp:'3 years',rating:4.6,img:'caretaker2.jpg',verified:true},
+    {id:3,name:'Ramesh Gupta',   careType:'ELDERLY_CARE', loc:'Scheme No. 54', exp:'6 years',rating:4.9,img:'caretaker3.jpg',verified:true},
+    {id:4,name:'Neha Kapoor',    careType:'PHYSIOTHERAPY',loc:'Bhawarkuan',    exp:'4 years',rating:4.7,img:'caretaker4.jpg',verified:true},
+    {id:5,name:'Sunita Devi',    careType:'PATIENT_CARE', loc:'MIG Colony',    exp:'7 years',rating:4.5,img:'caretaker1.jpg',verified:true},
+    {id:6,name:'Rohit Mishra',   careType:'ELDERLY_CARE', loc:'Nipania',       exp:'5 years',rating:4.8,img:'caretaker3.jpg',verified:true},
+    {id:7,name:'Pooja Jain',     careType:'CHILD_CARE',   loc:'Vijay Nagar',   exp:'2 years',rating:4.6,img:'caretaker2.jpg',verified:true},
+    {id:8,name:'Kavita Sharma',  careType:'PATIENT_CARE', loc:'Geeta Bhawan',  exp:'4 years',rating:4.7,img:'caretaker4.jpg',verified:true},
+    {id:9,name:'Deepak Tiwari',  careType:'PHYSIOTHERAPY',loc:'Scheme No. 78', exp:'3 years',rating:4.5,img:'caretaker3.jpg',verified:true},
+    {id:10,name:'Meena Pandey',  careType:'HOME_NURSE',   loc:'Annapurna Road',exp:'6 years',rating:4.9,img:'caretaker2.jpg',verified:true},
+  ];
+
+  const params = new URLSearchParams(window.location.search);
+  const filterCare = params.get('careType') || '';
+  const filterLoc  = params.get('location')  || '';
+
+  document.getElementById('listTitle').textContent = filterCare ? (CARE_LABELS[filterCare]||filterCare)+' Caretakers' : 'All Caretakers';
+  document.getElementById('listSub').textContent   = filterLoc  ? 'Showing results near: ' + filterLoc : 'Showing all available caretakers';
+
+  async function load(){
+    let data = STATIC;
+    try{
+      let url = 'http://localhost:8081/api/caretakers';
+      const q=[];
+      if(filterCare) q.push('careType='+encodeURIComponent(filterCare));
+      if(filterLoc)  q.push('location='+encodeURIComponent(filterLoc));
+      if(q.length) url+='?'+q.join('&');
+      const res = await fetch(url,{headers:{'Authorization':'Bearer '+(localStorage.getItem('token')||'')}});
+      if(res.ok){
+        const api = await res.json();
+        if(api&&api.length) data = api.map((ct,i)=>({id:ct.id,name:ct.user?.name||'Caretaker',careType:ct.careType||filterCare,loc:ct.location||filterLoc,exp:ct.experience||'Experienced',rating:ct.averageRating||4.5,img:`caretaker${(i%4)+1}.jpg`,verified:!!ct.documentsVerified}));
+      }
+    }catch(e){}
+
+    if(filterCare) data = data.filter(c=>c.careType===filterCare);
+    const grid = document.getElementById('ctGrid');
+    grid.innerHTML='';
+    if(!data.length){ document.getElementById('emptyState').style.display='block'; return; }
+
+    data.forEach(ct=>{
+      const card = document.createElement('div');
+      card.className='ct-card';
+      card.innerHTML=`
+        <img src="${ct.img}" alt="${ct.name}">
+        <div class="ct-body">
+          <h3>${ct.name}${ct.verified?' ✅':''}</h3>
+          <span class="ct-tag">${CARE_LABELS[ct.careType]||ct.careType}</span>
+          <p>⭐ ${ct.rating} &nbsp;·&nbsp; ${ct.exp}</p>
+          <p>📍 ${ct.loc}</p>
+          <button class="view-btn" onclick='viewProfile(${JSON.stringify(ct)})'>View Profile</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function viewProfile(ct){
+    sessionStorage.setItem('viewingCaretaker', JSON.stringify(ct));
+    window.location.href='caretaker-profile.html?id='+ct.id;
+  }
+  load();
+</script>
+</body>
+</html>

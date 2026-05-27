@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Premium Payment — CARED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page centered">
+  <div class="card card-md">
+    <div class="card-logo">CARED</div>
+    <h2 class="card-title">Complete Payment</h2>
+    <p class="card-sub">You're one step away from full access</p>
+
+    <div style="background:linear-gradient(135deg,#d97706,#92400e);border-radius:13px;padding:16px 20px;color:#fff;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:.75rem;opacity:.8;margin-bottom:2px;">PLAN</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;">CARED Premium</div>
+        <div style="font-size:.78rem;opacity:.82;">Chat · Book · See prices</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;">₹199</div>
+        <div style="font-size:.73rem;opacity:.8;">per month</div>
+      </div>
+    </div>
+
+    <div class="steps-bar">
+      <div class="step-item"><div class="step-dot done" style="font-size:.8rem;">✓</div><div class="step-lbl">Plan</div></div>
+      <div class="step-item"><div class="step-dot active" id="dotPay">2</div><div class="step-lbl active">Payment</div></div>
+      <div class="step-item"><div class="step-dot" id="dotDone">3</div><div class="step-lbl" id="lblDone">Confirm</div></div>
+    </div>
+
+    <!-- PAYMENT STEP -->
+    <div id="stepPay" class="form-step active">
+      <p style="font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;">Payment Method</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" id="methodGrid">
+        <div class="role-card selected" onclick="selectMethod('card',this)" style="padding:16px;">
+          <div class="icon" style="font-size:1.5rem;">💳</div><h3 style="font-size:.88rem;">Card</h3>
+        </div>
+        <div class="role-card" onclick="selectMethod('upi',this)" style="padding:16px;">
+          <div class="icon" style="font-size:1.5rem;">📱</div><h3 style="font-size:.88rem;">UPI</h3>
+        </div>
+        <div class="role-card" onclick="selectMethod('netbanking',this)" style="padding:16px;">
+          <div class="icon" style="font-size:1.5rem;">🏦</div><h3 style="font-size:.88rem;">Net Banking</h3>
+        </div>
+        <div class="role-card" onclick="selectMethod('wallet',this)" style="padding:16px;">
+          <div class="icon" style="font-size:1.5rem;">👛</div><h3 style="font-size:.88rem;">Wallet</h3>
+        </div>
+      </div>
+
+      <div id="formCard">
+        <div class="pay-card-vis">
+          <div class="pay-chip"></div>
+          <div class="pay-num" id="previewNum">•••• •••• •••• ••••</div>
+          <div class="pay-row">
+            <div><div style="font-size:.6rem;opacity:.7;">CARD HOLDER</div><div id="previewName" style="font-weight:600;font-size:.82rem;">YOUR NAME</div></div>
+            <div style="text-align:right;"><div style="font-size:.6rem;opacity:.7;">EXPIRES</div><div id="previewExp" style="font-weight:600;font-size:.82rem;">MM/YY</div></div>
+          </div>
+        </div>
+        <div class="fg"><label>Card Number</label><input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"><div class="ferr" id="cardNumErr"></div></div>
+        <div class="fg"><label>Name on Card</label><input type="text" id="cardName" placeholder="As on card" oninput="document.getElementById('previewName').textContent=this.value.toUpperCase()||'YOUR NAME'"><div class="ferr" id="cardNameErr"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fg"><label>Expiry</label><input type="text" id="cardExp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"><div class="ferr" id="cardExpErr"></div></div>
+          <div class="fg"><label>CVV</label><input type="password" id="cardCvv" placeholder="•••" maxlength="3"><div class="ferr" id="cardCvvErr"></div></div>
+        </div>
+      </div>
+
+      <div id="formUpi" style="display:none;">
+        <div class="fg"><label>UPI ID</label><input type="text" id="upiId" placeholder="yourname@upi"><div class="ferr" id="upiIdErr"></div></div>
+        <div class="alert alert-info show">Payment request will be sent to your UPI app</div>
+      </div>
+
+      <div id="formNet" style="display:none;">
+        <div class="fg"><label>Select Bank</label>
+          <select id="bankSel">
+            <option value="">— Choose bank —</option>
+            <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+            <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Bank of Baroda</option>
+            <option>Punjab National Bank</option><option>Yes Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="formWallet" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="role-card" onclick="selWallet('Paytm',this)" style="padding:14px;"><div class="icon" style="font-size:1.3rem;">💙</div><h3 style="font-size:.85rem;">Paytm</h3></div>
+          <div class="role-card" onclick="selWallet('PhonePe',this)" style="padding:14px;"><div class="icon" style="font-size:1.3rem;">💜</div><h3 style="font-size:.85rem;">PhonePe</h3></div>
+          <div class="role-card" onclick="selWallet('Amazon Pay',this)" style="padding:14px;"><div class="icon" style="font-size:1.3rem;">🟠</div><h3 style="font-size:.85rem;">Amazon Pay</h3></div>
+          <div class="role-card" onclick="selWallet('Mobikwik',this)" style="padding:14px;"><div class="icon" style="font-size:1.3rem;">🔵</div><h3 style="font-size:.85rem;">Mobikwik</h3></div>
+        </div>
+      </div>
+
+      <div class="alert alert-error" id="payAlert"></div>
+      <button class="btn btn-gold" onclick="processPay()" style="margin-top:12px;">Pay ₹199 Securely →</button>
+      <p class="foot-link">🔒 256-bit SSL encrypted · Safe & Secure</p>
+    </div>
+
+    <!-- PROCESSING -->
+    <div id="stepProcessing" class="form-step">
+      <div style="text-align:center;padding:28px 0;">
+        <div id="procIcon" style="font-size:2.8rem;margin-bottom:12px;">⏳</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:7px;" id="procTitle">Processing Payment...</h3>
+        <p style="color:var(--muted);font-size:.88rem;" id="procMsg">Please wait</p>
+        <div style="background:var(--border);border-radius:20px;height:5px;margin-top:18px;overflow:hidden;">
+          <div id="pBar" style="background:linear-gradient(90deg,#d97706,#b45309);height:100%;width:0%;border-radius:20px;transition:width .5s ease;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="stepSuccess" class="form-step">
+      <div style="text-align:center;padding:18px 0;">
+        <div style="font-size:3rem;margin-bottom:12px;">🎉</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--success);margin-bottom:8px;">Payment Successful!</h3>
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:4px;">Welcome to <strong>CARED Premium</strong></p>
+        <div class="premium-badge" style="margin:12px auto 16px;display:inline-flex;">👑 Premium Active</div>
+        <div style="background:var(--blue-light);border:1.5px solid var(--blue-mid);border-radius:11px;padding:14px;margin-bottom:18px;text-align:left;">
+          <div style="font-size:.74rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;">Receipt</div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;padding:4px 0;"><span>CARED Premium (1 month)</span><span>₹169.49</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);padding:3px 0;"><span>GST (18%)</span><span>₹30.51</span></div>
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:.92rem;padding:5px 0 0;border-top:1px solid var(--border);margin-top:5px;"><span>Total Paid</span><span style="color:var(--success);">₹199</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="continuePremium()">Browse Caretakers →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  let method='card', wallet='';
+  function selectMethod(m,el){
+    document.querySelectorAll('#methodGrid .role-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected'); method=m;
+    document.getElementById('formCard').style.display    = m==='card'       ?'block':'none';
+    document.getElementById('formUpi').style.display     = m==='upi'        ?'block':'none';
+    document.getElementById('formNet').style.display     = m==='netbanking' ?'block':'none';
+    document.getElementById('formWallet').style.display  = m==='wallet'     ?'block':'none';
+  }
+  function selWallet(name,el){ document.querySelectorAll('#formWallet .role-card').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); wallet=name; }
+  function fmtCard(inp){ let v=inp.value.replace(/\D/g,'').substring(0,16); inp.value=v.match(/.{1,4}/g)?.join(' ')||v; document.getElementById('previewNum').textContent=(v+'•'.repeat(Math.max(0,16-v.length))).match(/.{1,4}/g)?.join(' ')||'•••• •••• •••• ••••'; }
+  function fmtExp(inp){ let v=inp.value.replace(/\D/g,''); if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2); inp.value=v; document.getElementById('previewExp').textContent=inp.value||'MM/YY'; }
+
+  function processPay(){
+    document.getElementById('payAlert').classList.remove('show');
+    let ok=true;
+    if(method==='card'){
+      const num=document.getElementById('cardNum').value.replace(/\s/g,'');
+      const name=document.getElementById('cardName').value.trim();
+      const exp=document.getElementById('cardExp').value;
+      const cvv=document.getElementById('cardCvv').value;
+      if(!num||num.length<16){document.getElementById('cardNumErr').textContent='Enter valid 16-digit number';document.getElementById('cardNumErr').classList.add('show');ok=false;}
+      if(!name){document.getElementById('cardNameErr').textContent='Name required';document.getElementById('cardNameErr').classList.add('show');ok=false;}
+      if(!exp||exp.length<5){document.getElementById('cardExpErr').textContent='Enter expiry MM/YY';document.getElementById('cardExpErr').classList.add('show');ok=false;}
+      if(!cvv||cvv.length<3){document.getElementById('cardCvvErr').textContent='Enter 3-digit CVV';document.getElementById('cardCvvErr').classList.add('show');ok=false;}
+    } else if(method==='upi'){
+      const uid=document.getElementById('upiId').value.trim();
+      if(!uid||!uid.includes('@')){document.getElementById('upiIdErr').textContent='Enter valid UPI ID';document.getElementById('upiIdErr').classList.add('show');ok=false;}
+    } else if(method==='netbanking'){
+      if(!document.getElementById('bankSel').value){document.getElementById('payAlert').textContent='Please select a bank';document.getElementById('payAlert').classList.add('show');ok=false;}
+    } else if(method==='wallet'){
+      if(!wallet){document.getElementById('payAlert').textContent='Please select a wallet';document.getElementById('payAlert').classList.add('show');ok=false;}
+    }
+    if(!ok)return;
+
+    document.getElementById('stepPay').classList.remove('active');
+    document.getElementById('stepProcessing').classList.add('active');
+    document.getElementById('dotPay').classList.remove('active'); document.getElementById('dotPay').classList.add('done'); document.getElementById('dotPay').textContent='✓';
+    document.getElementById('dotDone').classList.add('active'); document.getElementById('lblDone').classList.add('active');
+
+    const msgs=['Connecting to payment gateway...','Verifying card details...','Processing transaction...','Finalizing...'];
+    let p=0,mi=0;
+    const iv=setInterval(()=>{
+      p+=Math.random()*12+6; if(p>94)p=94;
+      document.getElementById('pBar').style.width=p+'%';
+      if(mi<msgs.length) document.getElementById('procMsg').textContent=msgs[mi++];
+    },600);
+    setTimeout(()=>{
+      clearInterval(iv); document.getElementById('pBar').style.width='100%';
+      setTimeout(()=>{
+        document.getElementById('procIcon').textContent='✅';
+        document.getElementById('procTitle').textContent='Payment Verified!';
+        setTimeout(()=>{
+          document.getElementById('stepProcessing').classList.remove('active');
+          document.getElementById('stepSuccess').classList.add('active');
+          document.getElementById('dotDone').classList.remove('active'); document.getElementById('dotDone').classList.add('done'); document.getElementById('dotDone').textContent='✓';
+          localStorage.setItem('isPremium','true');
+        },500);
+      },400);
+    },3000);
+  }
+
+  function continuePremium(){
+    const ret=sessionStorage.getItem('returnToProfile');
+    if(ret){ sessionStorage.removeItem('returnToProfile'); window.location.href=ret; }
+    else window.location.href='caretakers.html';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARED — Trusted Caretakers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Trusted <span>Caretakers,</span><br>Anytime You Need</h1>
+    <p>Verified, compassionate care professionals — matched exactly to your need. Safe, reliable, and always nearby.</p>
+    <div class="hero-cta">
+      <button class="hero-btn hero-btn-primary" id="btnNeedCare" onclick="handleNeedCare()">I Need a Caretaker</button>
+      <button class="hero-btn hero-btn-secondary" id="btnBeCaretaker" onclick="handleBeCaretaker()">I Am a Caretaker</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="hiw" id="how">
+  <h2>How It Works</h2>
+  <div class="hiw-grid">
+    <div class="hiw-step"><div class="hiw-num">1</div><h3>Choose Your Role</h3><p>Tell us if you need care or want to provide it.</p></div>
+    <div class="hiw-step"><div class="hiw-num">2</div><h3>Create Account</h3><p>Quick signup with email OTP verification.</p></div>
+    <div class="hiw-step"><div class="hiw-num">3</div><h3>Get Matched</h3><p>Browse caretakers filtered for your exact need and area.</p></div>
+    <div class="hiw-step"><div class="hiw-num">4</div><h3>Connect & Book</h3><p>Unlock chat and booking with a simple Premium plan.</p></div>
+  </div>
+</section>
+
+<script src="navbar.js"></script>
+<script>
+  const isLoggedIn = () => !!localStorage.getItem('token');
+
+  function handleNeedCare(){
+    if(isLoggedIn()){
+      window.location.href = 'find-care.html';
+    } else {
+      sessionStorage.setItem('pendingRole','receiver');
+      window.__openAuth('signup','receiver');
+    }
+  }
+
+  function handleBeCaretaker(){
+    if(isLoggedIn()){
+      const role = localStorage.getItem('role');
+      window.location.href = role==='CARETAKER' ? 'caretaker-dashboard.html' : 'apply-caretakers.html';
+    } else {
+      sessionStorage.setItem('pendingRole','caretaker');
+      window.__openAuth('signup','caretaker');
+    }
+  }
+</script>
+</body>
+</html>

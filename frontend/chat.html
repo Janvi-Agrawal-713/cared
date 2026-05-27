@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Chat — CARED</title>
+  <link rel="stylesheet" href="style.css">
+  <style>body,html{height:100%;overflow:hidden;}</style>
+</head>
+<body>
+<div style="padding-top:62px;height:100vh;display:flex;flex-direction:column;max-width:680px;margin:0 auto;">
+  <div class="chat-hdr">
+    <img id="chatAvatar" src="caretaker1.jpg" alt="">
+    <div class="chat-hdr-info">
+      <h4 id="chatName">Caretaker</h4>
+      <p id="chatSub">Home Nurse · <span style="color:#86efac;">● Online</span></p>
+    </div>
+    <button onclick="openBookBtn()" style="margin-left:auto;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);color:#fff;padding:6px 14px;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">📅 Book</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input">
+    <input type="text" id="msgInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()">
+    <button class="chat-send" onclick="send()">Send</button>
+  </div>
+</div>
+<script src="navbar.js"></script>
+<script>
+  const LABELS={HOME_NURSE:'Home Nurse',ELDERLY_CARE:'Elderly Care',PHYSIOTHERAPY:'Physiotherapist',PATIENT_CARE:'Patient Care',CHILD_CARE:'Child Care'};
+  const ct = JSON.parse(sessionStorage.getItem('chatWith')||'{"name":"Caretaker","careType":"HOME_NURSE","img":"caretaker1.jpg","id":1}');
+  document.getElementById('chatAvatar').src=ct.img||'caretaker1.jpg';
+  document.getElementById('chatName').textContent=ct.name;
+  document.getElementById('chatSub').innerHTML=(LABELS[ct.careType]||'Caretaker')+' · <span style="color:#86efac;">● Online</span>';
+
+  const KEY='chat_'+(ct.id||'demo');
+  let msgs=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const user=localStorage.getItem('name')||'there';
+  if(!msgs.length){
+    msgs=[{from:'them',text:`Hello ${user}! 👋 I'm ${ct.name}. I'm available to discuss your care needs. How can I help you?`,time:now()}];
+    save();
+  }
+  render();
+
+  function now(){ const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+  function save(){ localStorage.setItem(KEY,JSON.stringify(msgs)); }
+  function bubble(text,isMe,time){
+    const box=document.getElementById('chatMsgs');
+    const w=document.createElement('div');
+    w.style.cssText='align-self:'+(isMe?'flex-end':'flex-start')+';display:flex;flex-direction:column;max-width:72%;';
+    w.innerHTML=`<div class="msg ${isMe?'msg-out':'msg-in'}">${text}<div class="msg-time">${time}</div></div>`;
+    box.appendChild(w); box.scrollTop=box.scrollHeight;
+  }
+  function render(){ const b=document.getElementById('chatMsgs'); b.innerHTML=''; msgs.forEach(m=>bubble(m.text,m.from==='me',m.time)); }
+
+  const autoreplies=['Yes, I\'m available for that. When would you like to start?','Of course! I have experience with that kind of care.','That works for me. Shall we finalize the schedule?','I can arrange a visit for an initial assessment first.','Sure! I\'ll be fully available for your family\'s needs.','I\'ve handled similar cases before — don\'t worry.'];
+  let ri=0;
+  function send(){
+    const inp=document.getElementById('msgInput');
+    const text=inp.value.trim(); if(!text)return; inp.value='';
+    const t=now(); msgs.push({from:'me',text,time:t}); bubble(text,true,t); save();
+    setTimeout(()=>{
+      const r=autoreplies[ri++%autoreplies.length], rt=now();
+      msgs.push({from:'them',text:r,time:rt}); bubble(r,false,rt); save();
+    },800+Math.random()*1000);
+  }
+  function openBookBtn(){ sessionStorage.setItem('viewingCaretaker',JSON.stringify(ct)); window.location.href='caretaker-profile.html?id='+(ct.id||1); }
+</script>
+</body>
+</html>
